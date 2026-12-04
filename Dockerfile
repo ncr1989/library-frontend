@@ -1,0 +1,32 @@
+
+# ==================================
+# Stage 1: BUILD
+# ==================================
+FROM node:22-alpine AS build
+
+WORKDIR /app
+
+# Copy dependency manifests first
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy application source
+COPY . .
+
+# Build production application
+RUN npm run build
+
+
+# ==================================
+# Stage 2: RUNTIME
+# ==================================
+FROM nginx:alpine
+
+# Copy Angular production files
+COPY --from=build /app/dist/library-frontend/browser/ /usr/share/nginx/html/
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
