@@ -2,7 +2,7 @@
 # ==================================
 # Stage 1: BUILD
 # ==================================
-FROM node:22-alpine AS build
+FROM node:24.10.0-alpine AS build
 
 WORKDIR /app
 
@@ -26,6 +26,8 @@ FROM nginx:alpine
 
 # Copy Angular production files
 COPY --from=build /app/dist/library-frontend/browser/ /usr/share/nginx/html/
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 
