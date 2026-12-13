@@ -1,48 +1,49 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
   <div class="container-fluid px-4">
-
-    <a class="navbar-brand fw-bold" routerLink="/dashboard">
-      📚 Bibliothèque
-    </a>
+    <a class="navbar-brand fw-bold" routerLink="/dashboard"> 📚 Bibliothèque </a>
 
     <div class="collapse navbar-collapse">
       <ul class="navbar-nav me-auto">
-
         <li class="nav-item">
-          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">
-            Dashboard
-          </a>
+          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active"> Dashboard </a>
         </li>
 
-        
-        <li class="nav-item" *ngIf="isAdmin">
-          <a class="nav-link" routerLink="/admin/users" routerLinkActive="active">
-            Utilisateurs
-          </a>
-        </li>
-        <li class="nav-item" *ngIf="isAdmin">
-          <a class="nav-link" routerLink="/admin/ouvrages" routerLinkActive="active">
-            Ouvrages
-          </a>
-        </li>
-        <li class="nav-item" *ngIf="isAdmin">
-          <a class="nav-link" routerLink="/admin/emprunts" routerLinkActive="active">
-            Emprunts
-          </a>
-        </li>
+        @if (isAdmin) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/users" routerLinkActive="active">
+              Utilisateurs
+            </a>
+          </li>
+        }
+        @if (isAdmin) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/ouvrages" routerLinkActive="active">
+              Ouvrages
+            </a>
+          </li>
+        }
+        @if (isAdmin) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/emprunts" routerLinkActive="active">
+              Emprunts
+            </a>
+          </li>
+        }
 
-        
-        <li class="nav-item" *ngIf="!isAdmin">
-          <a class="nav-link" routerLink="/user/recherche" routerLinkActive="active">
-            Rechercher un ouvrage
-          </a>
-        </li>
-        <li class="nav-item" *ngIf="!isAdmin">
-          <a class="nav-link" routerLink="/user/mes-emprunts" routerLinkActive="active">
-            Mes emprunts
-          </a>
-        </li>
-          
+        @if (!isAdmin) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/user/recherche" routerLinkActive="active">
+              Rechercher un ouvrage
+            </a>
+          </li>
+        }
+        @if (!isAdmin) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/user/mes-emprunts" routerLinkActive="active">
+              Mes emprunts
+            </a>
+          </li>
+        }
       </ul>
     </div>
 
@@ -52,13 +53,9 @@
         {{ roleLabel }}
       </span>
       <a routerLink="/profil" class="btn btn-outline-light btn-sm">
-  <i class="bi bi-person-circle me-1"></i>Mon profil
-</a>
-      <button class="btn btn-outline-light btn-sm" (click)="logout()">
-        Déconnexion
-      </button>
-
+        <i class="bi bi-person-circle me-1"></i>Mon profil
+      </a>
+      <button class="btn btn-outline-light btn-sm" (click)="logout()">Déconnexion</button>
     </div>
-
   </div>
 </nav>
