@@ -1,3 +1,4 @@
+
 <div class="min-vh-100 bg-light">
   <app-navbar></app-navbar>
 
@@ -6,20 +7,37 @@
     @if (successMessage) {
       <div class="alert alert-success alert-dismissible">
         {{ successMessage }}
-        <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Fermer l'alerte"
+          (click)="successMessage = ''"
+        >
+          <span class="visually-hidden">Fermer l'alerte</span>
+        </button>
       </div>
     }
+
     @if (errorMessage) {
       <div class="alert alert-danger alert-dismissible">
         {{ errorMessage }}
-        <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Fermer l'alerte"
+          (click)="errorMessage = ''"
+        >
+          <span class="visually-hidden">Fermer l'alerte</span>
+        </button>
       </div>
     }
 
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h4 class="fw-bold mb-0">Gestion des utilisateurs</h4>
-      <button class="btn btn-primary" (click)="openAdd()">+ Ajouter un utilisateur</button>
+      <button type="button" class="btn btn-primary" (click)="openAdd()">
+        + Ajouter un utilisateur
+      </button>
     </div>
 
     <!-- Filters -->
@@ -32,6 +50,7 @@
         [(ngModel)]="searchTerm"
         (ngModelChange)="applyFilter()"
       />
+
       <select
         class="form-select"
         style="max-width: 180px"
@@ -60,6 +79,7 @@
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody>
             @if (loading) {
               <tr>
@@ -68,12 +88,16 @@
                 </td>
               </tr>
             }
+
             @if (!loading && filtered.length === 0) {
               <tr>
-                <td colspan="7" class="text-center py-4 text-muted">Aucun utilisateur trouvé.</td>
+                <td colspan="7" class="text-center py-4 text-muted">
+                  Aucun utilisateur trouvé.
+                </td>
               </tr>
             }
-            @for (u of filtered; track u) {
+
+            @for (u of filtered; track u.id) {
               <tr>
                 <td>
                   <div class="d-flex align-items-center gap-2">
@@ -83,33 +107,50 @@
                     >
                       {{ getInitials(u) }}
                     </div>
+
                     {{ u.nom }} {{ u.prenom }}
                   </div>
                 </td>
+
                 <td class="text-muted">{{ u.email }}</td>
+
                 <td>
                   <span class="badge rounded-pill" [ngClass]="getRoleBadgeClass(u)">
                     {{ getRoleLabel(u) }}
                   </span>
                 </td>
+
                 <td class="text-muted">{{ u.telephone || '—' }}</td>
+
                 <td class="text-muted small">{{ getAdresseLabel(u) }}</td>
+
                 <td>
-                  @if (u.caution > 0) {
+                  @if (u.caution !== null && u.caution !== undefined && u.caution > 0) {
                     <span class="text-warning fw-semibold">
                       {{ u.caution | number: '1.2-2' }} €
                     </span>
                   }
+
                   @if (!u.caution || u.caution === 0) {
                     <span class="text-muted">—</span>
                   }
                 </td>
+
                 <td>
                   <div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-outline-primary" (click)="openEdit(u)">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="openEdit(u)"
+                    >
                       Modifier
                     </button>
-                    <button class="btn btn-sm btn-outline-danger" (click)="openDelete(u)">
+
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="openDelete(u)"
+                    >
                       Supprimer
                     </button>
                   </div>
@@ -122,14 +163,31 @@
     </div>
   </div>
 
+  <!-- Add / Edit modal -->
   @if (showModal) {
-    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)" (click)="showModal = false">
-      <div class="modal-dialog modal-dialog-centered modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+      <div
+        class="modal-dialog modal-dialog-centered modal-lg"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="userModalTitle"
+      >
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">{{ isEditing ? 'Modifier' : 'Ajouter' }} un utilisateur</h5>
-            <button type="button" class="btn-close" (click)="showModal = false"></button>
+            <h5 class="modal-title" id="userModalTitle">
+              {{ isEditing ? 'Modifier' : 'Ajouter' }} un utilisateur
+            </h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Fermer la fenêtre"
+              (click)="showModal = false"
+            >
+              <span class="visually-hidden">Fermer la fenêtre</span>
+            </button>
           </div>
+
           <div class="modal-body">
             <div class="row g-3">
               <div class="col-12">
@@ -137,39 +195,75 @@
                   <i class="bi bi-person me-1"></i>Identité
                 </h6>
               </div>
+
               <div class="col-md-6">
-                <label class="form-label">Nom *</label>
-                <input class="form-control" [(ngModel)]="form.nom" />
+                <label for="userNom" class="form-label">Nom *</label>
+                <input
+                  id="userNom"
+                  class="form-control"
+                  [(ngModel)]="form.nom"
+                />
               </div>
+
               <div class="col-md-6">
-                <label class="form-label">Prénom *</label>
-                <input class="form-control" [(ngModel)]="form.prenom" />
+                <label for="userPrenom" class="form-label">Prénom *</label>
+                <input
+                  id="userPrenom"
+                  class="form-control"
+                  [(ngModel)]="form.prenom"
+                />
               </div>
+
               <div class="col-md-6">
-                <label class="form-label">Email *</label>
-                <input class="form-control" type="email" [(ngModel)]="form.email" />
+                <label for="userEmail" class="form-label">Email *</label>
+                <input
+                  id="userEmail"
+                  class="form-control"
+                  type="email"
+                  [(ngModel)]="form.email"
+                />
               </div>
+
               <div class="col-md-6">
-                <label class="form-label">
+                <label for="userPassword" class="form-label">
                   Mot de passe {{ isEditing ? '(laisser vide pour ne pas changer)' : '*' }}
                 </label>
-                <input class="form-control" type="password" [(ngModel)]="form.password" />
+
+                <input
+                  id="userPassword"
+                  class="form-control"
+                  type="password"
+                  [(ngModel)]="form.password"
+                />
               </div>
+
               <div class="col-md-6">
-                <label class="form-label">Téléphone</label>
-                <input class="form-control" [(ngModel)]="form.telephone" />
+                <label for="userTelephone" class="form-label">Téléphone</label>
+                <input
+                  id="userTelephone"
+                  class="form-control"
+                  [(ngModel)]="form.telephone"
+                />
               </div>
+
               <div class="col-md-3">
-                <label class="form-label">Rôle</label>
+                <label for="userRole" class="form-label">Rôle</label>
+
                 @if (!isEditing) {
-                  <select class="form-select" [(ngModel)]="form.role">
+                  <select
+                    id="userRole"
+                    class="form-select"
+                    [(ngModel)]="form.role"
+                  >
                     <option value="ETUDIANT">Étudiant</option>
                     <option value="ENSEIGNANT">Enseignant</option>
                     <option value="BIBLIOTHECAIRE">Bibliothécaire</option>
                   </select>
                 }
+
                 @if (isEditing) {
                   <input
+                    id="userRole"
                     class="form-control"
                     [value]="
                       form.role === 'ETUDIANT'
@@ -182,9 +276,11 @@
                   />
                 }
               </div>
+
               <div class="col-md-3">
-                <label class="form-label">Caution (€)</label>
+                <label for="userCaution" class="form-label">Caution (€)</label>
                 <input
+                  id="userCaution"
                   class="form-control"
                   type="number"
                   step="0.01"
@@ -192,71 +288,136 @@
                   [(ngModel)]="form.caution"
                 />
               </div>
+
               <div class="col-12 mt-2">
                 <h6 class="text-muted fw-semibold mb-2">
                   <i class="bi bi-geo-alt me-1"></i>Adresse
                   <small class="fw-normal">(optionnelle)</small>
                 </h6>
               </div>
+
               <div class="col-md-2">
-                <label class="form-label">Numéro</label>
-                <input class="form-control" type="number" [(ngModel)]="form.adresse.numero" />
-              </div>
-              <div class="col-md-4">
-                <label class="form-label">Rue</label>
+                <label for="userAdresseNumero" class="form-label">Numéro</label>
                 <input
+                  id="userAdresseNumero"
+                  class="form-control"
+                  type="number"
+                  [(ngModel)]="form.adresse.numero"
+                />
+              </div>
+
+              <div class="col-md-4">
+                <label for="userAdresseRue" class="form-label">Rue</label>
+                <input
+                  id="userAdresseRue"
                   class="form-control"
                   placeholder="Rue de la Paix"
                   [(ngModel)]="form.adresse.rue"
                 />
               </div>
+
               <div class="col-md-4">
-                <label class="form-label">Ville</label>
-                <input class="form-control" placeholder="Paris" [(ngModel)]="form.adresse.ville" />
+                <label for="userAdresseVille" class="form-label">Ville</label>
+                <input
+                  id="userAdresseVille"
+                  class="form-control"
+                  placeholder="Paris"
+                  [(ngModel)]="form.adresse.ville"
+                />
               </div>
+
               <div class="col-md-2">
-                <label class="form-label">Code postal</label>
-                <input class="form-control" type="number" [(ngModel)]="form.adresse.codePostal" />
+                <label for="userAdresseCodePostal" class="form-label">
+                  Code postal
+                </label>
+                <input
+                  id="userAdresseCodePostal"
+                  class="form-control"
+                  type="number"
+                  [(ngModel)]="form.adresse.codePostal"
+                />
               </div>
             </div>
           </div>
+
           <div class="modal-footer">
-            <button class="btn btn-secondary" (click)="showModal = false">Annuler</button>
-            <button class="btn btn-primary" (click)="save()">Enregistrer</button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="showModal = false"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="save()"
+            >
+              Enregistrer
+            </button>
           </div>
         </div>
       </div>
     </div>
   }
-  <!-- Modale de confirmation de suppression -->
+
+  <!-- Delete confirmation modal -->
   @if (showDeleteModal && userToDelete) {
-    <div
-      class="modal d-block"
-      style="background: rgba(0, 0, 0, 0.5)"
-      (click)="showDeleteModal = false"
-    >
-      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+      <div
+        class="modal-dialog modal-dialog-centered"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteUserModalTitle"
+      >
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">
+            <h5 class="modal-title" id="deleteUserModalTitle">
               <i class="bi bi-exclamation-triangle text-danger me-2"></i>
               Confirmer la suppression
             </h5>
-            <button class="btn-close" (click)="showDeleteModal = false"></button>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Fermer la confirmation"
+              (click)="showDeleteModal = false"
+            >
+              <span class="visually-hidden">Fermer la confirmation</span>
+            </button>
           </div>
+
           <div class="modal-body">
             <p class="mb-1">Voulez-vous vraiment supprimer l'utilisateur :</p>
-            <p class="fw-bold fs-5 mb-1">{{ userToDelete.nom }} {{ userToDelete.prenom }}</p>
+
+            <p class="fw-bold fs-5 mb-1">
+              {{ userToDelete.nom }} {{ userToDelete.prenom }}
+            </p>
+
             <p class="text-muted small mb-0">{{ userToDelete.email }}</p>
+
             <div class="alert alert-warning mt-3 mb-0 small">
               <i class="bi bi-exclamation-triangle me-1"></i>
               Cette action est irréversible. Si l'utilisateur a des emprunts en cours, la
               suppression sera bloquée.
             </div>
           </div>
+
           <div class="modal-footer">
-            <button class="btn btn-secondary" (click)="showDeleteModal = false">Annuler</button>
-            <button class="btn btn-danger" (click)="confirmerDelete()">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="showDeleteModal = false"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              (click)="confirmerDelete()"
+            >
               <i class="bi bi-trash me-1"></i>Supprimer définitivement
             </button>
           </div>

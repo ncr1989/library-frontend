@@ -1,107 +1,193 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth';
 import { Navbar } from '../../../shared/navbar/navbar';
-import { ChangeDetectorRef } from '@angular/core';
+
+interface Auteur {
+  nom: string;
+  prenom: string;
+}
+
+interface Theme {
+  nomTheme: string;
+}
+
+interface Exemplaire {
+  id: number;
+  disponible: boolean;
+}
+
+interface Ouvrage {
+  id: number;
+  titre: string;
+  anneePublication?: string | null;
+  isbn?: string | null;
+  numeroVolume?: number | string | null;
+  caution: number;
+  auteurs?: Auteur[] | null;
+  themes?: Theme[] | null;
+  exemplaires?: Exemplaire[] | null;
+}
+
+interface UtilisateurCaution {
+  caution?: number | null;
+}
+
+interface CreationEmprunt {
+  dateDebut: string;
+  dateFinPrevue: string;
+  utilisateur: { id: number };
+  exemplaire: { id: number };
+}
+
+function getApiErrorMessage(error: unknown): string | null {
+  if (!(error instanceof HttpErrorResponse)) {
+    return null;
+  }
+
+  const body: unknown = error.error;
+
+  if (typeof body !== 'object' || body === null) {
+    return null;
+  }
+
+  const errorBody = body as Record<string, unknown>;
+
+  if (typeof errorBody['detail'] === 'string') {
+    return errorBody['detail'];
+  }
+
+  if (typeof errorBody['message'] === 'string') {
+    return errorBody['message'];
+  }
+
+  return null;
+}
 
 @Component({
   selector: 'app-recherche',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, Navbar],
   templateUrl: './recherche.html',
-  styleUrl: './recherche.css'
+  styleUrl: './recherche.css',
 })
 export class Recherche implements OnInit {
+  private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  private apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = '/api';
 
   searchMode: 'simple' | 'avancee' = 'simple';
   searchTitre = '';
   searchAuteur = '';
   searchAnnee = '';
-  searchTheme = '';           
-  availableThemes: string[] = []; 
+  searchTheme = '';
+  availableThemes: string[] = [];
 
-  ouvrages: any[] = [];
-  filteredOuvrages: any[] = [];
+  ouvrages: Ouvrage[] = [];
+  filteredOuvrages: Ouvrage[] = [];
   loading = false;
 
   userCaution = 0;
 
-  
   showEmpruntModal = false;
-  selectedOuvrage: any = null;
-  selectedExemplaire: any = null;
+  selectedOuvrage: Ouvrage | null = null;
+  selectedExemplaire: Exemplaire | null = null;
+
   empruntForm = {
-    dateDebut: new Date().toISOString().split('T')[0],
-    dateFinPrevue: ''
+    dateDebut: new Date().toISOString().slice(0, 10),
+    dateFinPrevue: '',
   };
+
   empruntLoading = false;
   empruntSuccess = false;
   successMessage = '';
   errorMessage = '';
   cautionError = '';
 
-  constructor(private http: HttpClient, private authService: AuthService,private cdr: ChangeDetectorRef) {}
-
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadCurrentUser();
     this.loadAllOuvrages();
   }
 
-  loadCurrentUser() {
+  loadCurrentUser(): void {
     const userId = this.authService.getUserId();
-    this.http.get<any>(`${this.apiUrl}/utilisateurs/${userId}`).subscribe({
-      next: (user) => { this.userCaution = user.caution || 0; },
-      error: () => {}
-    });
+
+    this.http
+      .get<UtilisateurCaution>(`${this.apiUrl}/utilisateurs/${userId}`)
+      .subscribe({
+        next: (user) => {
+          this.userCaution = user.caution ?? 0;
+          this.cdr.detectChanges();
+        },
+      });
   }
 
-  loadAllOuvrages() {
+  loadAllOuvrages(): void {
     this.loading = true;
-    this.http.get<any[]>(`${this.apiUrl}/ouvrages`).subscribe({
+    this.errorMessage = '';
+
+    this.http.get<Ouvrage[]>(`${this.apiUrl}/ouvrages`).subscribe({
       next: (data) => {
         this.ouvrages = data;
         this.filteredOuvrages = data;
-        
+
         const themes = new Set<string>();
-        data.forEach(o => {
-          o.themes?.forEach((t: any) => {
-            if (t.nomTheme) themes.add(t.nomTheme);
+
+        data.forEach((ouvrage) => {
+          (ouvrage.themes ?? []).forEach((theme) => {
+            if (theme.nomTheme) {
+              themes.add(theme.nomTheme);
+            }
           });
         });
+
         this.availableThemes = Array.from(themes).sort();
         this.loading = false;
         this.cdr.detectChanges();
-        
       },
-      error: () => this.loading = false
+      error: () => {
+        this.loading = false;
+        this.errorMessage = 'Erreur lors du chargement des ouvrages.';
+        this.cdr.detectChanges();
+      },
     });
   }
 
-  search() {
-    this.filteredOuvrages = this.ouvrages.filter(o => {
+  search(): void {
+    this.filteredOuvrages = this.ouvrages.filter((ouvrage) => {
       if (this.searchMode === 'simple') {
-        return !this.searchTitre ||
-          o.titre?.toLowerCase().includes(this.searchTitre.toLowerCase());
-      } else {
-        const matchAuteur = !this.searchAuteur ||
-          o.auteurs?.some((a: any) =>
-            `${a.nom} ${a.prenom}`.toLowerCase().includes(this.searchAuteur.toLowerCase())
-          );
-        const matchAnnee = !this.searchAnnee ||
-          o.anneePublication?.startsWith(this.searchAnnee);
-        const matchTheme = !this.searchTheme ||
-          o.themes?.some((t: any) => t.nomTheme === this.searchTheme);
-        return matchAuteur && matchAnnee && matchTheme;
+        return (
+          !this.searchTitre ||
+          ouvrage.titre.toLowerCase().includes(this.searchTitre.toLowerCase())
+        );
       }
+
+      const matchAuteur =
+        !this.searchAuteur ||
+        (ouvrage.auteurs ?? []).some((auteur) =>
+          `${auteur.nom} ${auteur.prenom}`
+            .toLowerCase()
+            .includes(this.searchAuteur.toLowerCase()),
+        );
+
+      const matchAnnee =
+        !this.searchAnnee ||
+        (ouvrage.anneePublication?.startsWith(this.searchAnnee) ?? false);
+
+      const matchTheme =
+        !this.searchTheme ||
+        (ouvrage.themes ?? []).some((theme) => theme.nomTheme === this.searchTheme);
+
+      return matchAuteur && matchAnnee && matchTheme;
     });
   }
 
-  resetSearch() {
+  resetSearch(): void {
     this.searchTitre = '';
     this.searchAuteur = '';
     this.searchAnnee = '';
@@ -109,41 +195,65 @@ export class Recherche implements OnInit {
     this.filteredOuvrages = this.ouvrages;
   }
 
-  getType(o: any): string {
-    if (o.isbn !== undefined) return 'Livre';
-    if (o.numeroVolume !== undefined) return 'Revue';
+  getType(ouvrage: Ouvrage): string {
+    if (ouvrage.isbn !== undefined && ouvrage.isbn !== null) {
+      return 'Livre';
+    }
+
+    if (ouvrage.numeroVolume !== undefined && ouvrage.numeroVolume !== null) {
+      return 'Revue';
+    }
+
     return 'Ouvrage';
   }
 
-  getTypeBadge(o: any): string {
-    if (o.isbn !== undefined) return 'bg-primary';
-    if (o.numeroVolume !== undefined) return 'bg-warning text-dark';
+  getTypeBadge(ouvrage: Ouvrage): string {
+    if (ouvrage.isbn !== undefined && ouvrage.isbn !== null) {
+      return 'bg-primary';
+    }
+
+    if (ouvrage.numeroVolume !== undefined && ouvrage.numeroVolume !== null) {
+      return 'bg-warning text-dark';
+    }
+
     return 'bg-secondary';
   }
 
-  getAuteurs(o: any): string {
-    return o.auteurs?.map((a: any) => `${a.prenom} ${a.nom}`).join(', ') || '—';
+  getAuteurs(ouvrage: Ouvrage): string {
+    const auteurs = (ouvrage.auteurs ?? [])
+      .map((auteur) => `${auteur.prenom} ${auteur.nom}`)
+      .join(', ');
+
+    return auteurs || '—';
   }
 
-  getThemes(o: any): string {
-    return o.themes?.map((t: any) => t.nomTheme).join(', ') || '—';
+  getThemes(ouvrage: Ouvrage): string {
+    const themes = (ouvrage.themes ?? [])
+      .map((theme) => theme.nomTheme)
+      .join(', ');
+
+    return themes || '—';
   }
 
-  hasDisponibleExemplaire(o: any): boolean {
-    return o.exemplaires?.some((e: any) => e.disponible) || false;
+  hasDisponibleExemplaire(ouvrage: Pick<Ouvrage, 'exemplaires'>): boolean {
+    return (ouvrage.exemplaires ?? []).some((exemplaire) => exemplaire.disponible);
   }
 
-  canAfford(o: any): boolean {
-    return this.userCaution >= (o.caution || 0);
+  canAfford(ouvrage: Pick<Ouvrage, 'caution'>): boolean {
+    return this.userCaution >= ouvrage.caution;
   }
 
-  openEmprunt(ouvrage: any) {
+  openEmprunt(ouvrage: Ouvrage): void {
     this.selectedOuvrage = ouvrage;
-    this.selectedExemplaire = ouvrage.exemplaires?.find((e: any) => e.disponible);
-    this.empruntForm.dateDebut = new Date().toISOString().split('T')[0];
+    this.selectedExemplaire =
+      (ouvrage.exemplaires ?? []).find((exemplaire) => exemplaire.disponible) ?? null;
+
+    this.empruntForm.dateDebut = new Date().toISOString().slice(0, 10);
+
     const returnDate = new Date();
     returnDate.setDate(returnDate.getDate() + 14);
-    this.empruntForm.dateFinPrevue = returnDate.toISOString().split('T')[0];
+    this.empruntForm.dateFinPrevue = returnDate.toISOString().slice(0, 10);
+
     this.successMessage = '';
     this.errorMessage = '';
     this.cautionError = '';
@@ -151,13 +261,15 @@ export class Recherche implements OnInit {
     this.empruntLoading = false;
 
     if (!this.canAfford(ouvrage)) {
-      this.cautionError = `Solde insuffisant. Votre caution : ${this.userCaution.toFixed(2)}€ — Caution requise : ${ouvrage.caution.toFixed(2)}€`;
+      this.cautionError =
+        `Solde insuffisant. Votre caution : ${this.userCaution.toFixed(2)}€ — ` +
+        `Caution requise : ${ouvrage.caution.toFixed(2)}€`;
     }
 
     this.showEmpruntModal = true;
   }
 
-  closeModal() {
+  closeModal(): void {
     this.showEmpruntModal = false;
     this.empruntSuccess = false;
     this.successMessage = '';
@@ -166,44 +278,61 @@ export class Recherche implements OnInit {
     this.cdr.detectChanges();
   }
 
-  confirmerEmprunt() {
-    if (!this.selectedExemplaire) {
+  confirmerEmprunt(): void {
+    const ouvrage = this.selectedOuvrage;
+    const exemplaire = this.selectedExemplaire;
+
+    if (!ouvrage || !exemplaire) {
       this.errorMessage = 'Aucun exemplaire disponible.';
       return;
     }
-    if (!this.canAfford(this.selectedOuvrage)) {
-      this.errorMessage = `Caution insuffisante. Solde : ${this.userCaution.toFixed(2)}€ — Requis : ${this.selectedOuvrage.caution.toFixed(2)}€`;
+
+    if (!this.canAfford(ouvrage)) {
+      this.errorMessage =
+        `Caution insuffisante. Solde : ${this.userCaution.toFixed(2)}€ — ` +
+        `Requis : ${ouvrage.caution.toFixed(2)}€`;
+      return;
+    }
+
+    const userId = Number.parseInt(this.authService.getUserId(), 10);
+
+    if (!Number.isInteger(userId) || userId <= 0) {
+      this.errorMessage = 'Votre session utilisateur est invalide. Veuillez vous reconnecter.';
       return;
     }
 
     this.empruntLoading = true;
     this.errorMessage = '';
 
-    const userId = this.authService.getUserId();
-    const emprunt = {
+    const emprunt: CreationEmprunt = {
       dateDebut: this.empruntForm.dateDebut,
       dateFinPrevue: this.empruntForm.dateFinPrevue,
-      utilisateur: { id: parseInt(userId) },
-      exemplaire: { id: this.selectedExemplaire.id }
+      utilisateur: { id: userId },
+      exemplaire: { id: exemplaire.id },
     };
 
-    this.http.post(`${this.apiUrl}/emprunts`, emprunt).subscribe({
+    this.http.post<unknown>(`${this.apiUrl}/emprunts`, emprunt).subscribe({
       next: () => {
         this.empruntLoading = false;
         this.empruntSuccess = true;
-        this.successMessage = `"${this.selectedOuvrage.titre}" emprunté avec succès !`;
-        this.selectedExemplaire.disponible = false;
+        this.successMessage = `"${ouvrage.titre}" emprunté avec succès !`;
+
+        exemplaire.disponible = false;
+
         this.cdr.detectChanges();
-        setTimeout(() => this.closeModal(), 1500);
+        window.setTimeout(() => this.closeModal(), 1500);
       },
-      error: (err) => {
+      error: (error: unknown) => {
         this.empruntLoading = false;
-        if (err.status === 400) {
-          this.errorMessage = err.error?.detail || err.error?.message || 'Caution insuffisante.';
+
+        if (error instanceof HttpErrorResponse && error.status === 400) {
+          this.errorMessage = getApiErrorMessage(error) ?? 'Caution insuffisante.';
         } else {
-          this.errorMessage = 'Erreur lors de l\'emprunt. Réessayez.';
+          this.errorMessage = "Erreur lors de l'emprunt. Réessayez.";
         }
-      }
+
+        this.cdr.detectChanges();
+      },
     });
   }
 }

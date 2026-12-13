@@ -1,7 +1,7 @@
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
 
 @Component({
   selector: 'app-login',
@@ -11,16 +11,14 @@ import { Component, ChangeDetectorRef } from '@angular/core';
   styleUrl: './login.css',
 })
 export class Login {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   email = '';
   password = '';
   errorMessage = '';
   loading = false;
-
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {}
 
   onSubmit() {
     if (!this.email || !this.password) {

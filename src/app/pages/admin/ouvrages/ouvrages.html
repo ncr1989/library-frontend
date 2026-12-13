@@ -5,19 +5,34 @@
     @if (successMessage) {
       <div class="alert alert-success alert-dismissible">
         <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
-        <button class="btn-close" (click)="successMessage = ''"></button>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Fermer l'alerte"
+          (click)="successMessage = ''"
+        >
+          <span class="visually-hidden">Fermer l'alerte</span>
+        </button>
       </div>
     }
+
     @if (errorMessage) {
       <div class="alert alert-danger alert-dismissible">
         <i class="bi bi-exclamation-triangle me-2"></i>{{ errorMessage }}
-        <button class="btn-close" (click)="errorMessage = ''"></button>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Fermer l'alerte"
+          (click)="errorMessage = ''"
+        >
+          <span class="visually-hidden">Fermer l'alerte</span>
+        </button>
       </div>
     }
 
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h4 class="fw-bold mb-0">Gestion des ouvrages</h4>
-      <button class="btn btn-primary" (click)="openAdd()">
+      <button type="button" class="btn btn-primary" (click)="openAdd()">
         <i class="bi bi-plus-lg me-1"></i>Ajouter un ouvrage
       </button>
     </div>
@@ -65,11 +80,15 @@
                   </td>
                 </tr>
               }
+
               @if (!loading && filtered.length === 0) {
                 <tr>
-                  <td colspan="6" class="text-center py-4 text-muted">Aucun ouvrage trouvé.</td>
+                  <td colspan="6" class="text-center py-4 text-muted">
+                    Aucun ouvrage trouvé.
+                  </td>
                 </tr>
               }
+
               @for (o of filtered; track o) {
                 <tr [ngClass]="selectedOuvrage?.id === o.id ? 'table-primary' : ''">
                   <td class="fw-semibold">{{ o.titre }}</td>
@@ -90,10 +109,16 @@
                   </td>
                   <td>
                     <div class="d-flex gap-1">
-                      <button class="btn btn-sm btn-outline-primary" (click)="openEdit(o)">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="openEdit(o)"
+                      >
                         Modifier
                       </button>
+
                       <button
+                        type="button"
                         class="btn btn-sm"
                         (click)="openExemplaires(o)"
                         [ngClass]="
@@ -104,7 +129,12 @@
                       >
                         <i class="bi bi-collection me-1"></i>Exemplaires
                       </button>
-                      <button class="btn btn-sm btn-outline-danger" (click)="openDelete(o)">
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="openDelete(o)"
+                      >
                         Supprimer
                       </button>
                     </div>
@@ -127,47 +157,70 @@
               </h6>
               <small class="text-muted">{{ selectedOuvrage.titre }}</small>
             </div>
-            <button class="btn btn-sm btn-outline-secondary" (click)="closeExemplaires()">
+
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              aria-label="Fermer le panneau des exemplaires"
+              (click)="closeExemplaires()"
+            >
               <i class="bi bi-x-lg"></i>
             </button>
           </div>
+
           <div class="card-body p-3">
             @if (!showAddExemplaireForm) {
               <button
+                type="button"
                 class="btn btn-success btn-sm w-100 mb-3"
                 (click)="showAddExemplaireForm = true"
               >
                 <i class="bi bi-plus-lg me-1"></i>Ajouter un exemplaire
               </button>
             }
+
             @if (showAddExemplaireForm) {
               <div class="card border bg-light mb-3">
                 <div class="card-body p-3">
                   <h6 class="fw-semibold mb-3">Nouvel exemplaire</h6>
+
                   <div class="mb-2">
-                    <label class="form-label small">Code barre *</label>
+                    <label for="codeBarreExemplaire" class="form-label small">
+                      Code barre *
+                    </label>
                     <input
+                      id="codeBarreExemplaire"
                       type="number"
                       class="form-control form-control-sm"
                       [(ngModel)]="exemplaireForm.codeBarre"
                       placeholder="ex: 100007"
                     />
                   </div>
+
                   <hr class="my-2" />
+
                   <div class="text-muted small mb-2">Emplacement</div>
+
                   <div class="row g-2 mb-2">
                     <div class="col-6">
-                      <label class="form-label small">Niveau *</label>
+                      <label for="niveauExemplaire" class="form-label small">
+                        Niveau *
+                      </label>
                       <input
+                        id="niveauExemplaire"
                         type="number"
                         class="form-control form-control-sm"
                         [(ngModel)]="exemplaireForm.niveau"
                         placeholder="ex: 1"
                       />
                     </div>
+
                     <div class="col-6">
-                      <label class="form-label small">Numéro travée *</label>
+                      <label for="numeroTraveeExemplaire" class="form-label small">
+                        Numéro travée *
+                      </label>
                       <input
+                        id="numeroTraveeExemplaire"
                         type="number"
                         class="form-control form-control-sm"
                         [(ngModel)]="exemplaireForm.numeroTravee"
@@ -175,10 +228,15 @@
                       />
                     </div>
                   </div>
+
                   <div class="mb-3">
-                    <label class="form-label small">Catégorie *</label>
+                    <label for="categorieExemplaire" class="form-label small">
+                      Catégorie *
+                    </label>
+
                     <div class="d-flex gap-2">
                       <select
+                        id="categorieExemplaire"
                         class="form-select form-select-sm"
                         [(ngModel)]="exemplaireForm.categorieId"
                       >
@@ -189,14 +247,16 @@
                           </option>
                         }
                       </select>
+
                       <button
-                        class="btn btn-sm btn-outline-primary text-nowrap"
                         type="button"
+                        class="btn btn-sm btn-outline-primary text-nowrap"
                         (click)="showNewCategorie = !showNewCategorie"
                       >
                         + Nouvelle
                       </button>
                     </div>
+
                     @if (showNewCategorie) {
                       <div class="mt-2 d-flex gap-2">
                         <input
@@ -205,20 +265,30 @@
                           placeholder="Nom de la catégorie..."
                           [(ngModel)]="newCategorieNom"
                         />
+
                         <button
+                          type="button"
                           class="btn btn-sm btn-success text-nowrap"
                           (click)="createAndSelectCategorie()"
                         >
                           Créer
                         </button>
-                        <button class="btn btn-sm btn-secondary" (click)="showNewCategorie = false">
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-secondary"
+                          aria-label="Annuler la création de catégorie"
+                          (click)="showNewCategorie = false"
+                        >
                           ✕
                         </button>
                       </div>
                     }
                   </div>
+
                   <div class="d-flex gap-2">
                     <button
+                      type="button"
                       class="btn btn-success btn-sm flex-grow-1"
                       (click)="addExemplaire()"
                       [disabled]="exemplaireLoading"
@@ -228,7 +298,9 @@
                       }
                       Confirmer
                     </button>
+
                     <button
+                      type="button"
                       class="btn btn-secondary btn-sm"
                       (click)="showAddExemplaireForm = false"
                     >
@@ -238,6 +310,7 @@
                 </div>
               </div>
             }
+
             @if (getTotalExemplaires(selectedOuvrage) === 0) {
               <div class="text-center text-muted py-3">
                 <i class="bi bi-inbox fs-3"></i>
@@ -245,6 +318,7 @@
                 <p class="small text-warning">Cet ouvrage ne peut pas être emprunté.</p>
               </div>
             }
+
             @for (ex of selectedOuvrage.exemplaires; track ex) {
               <div
                 class="d-flex justify-content-between align-items-center border rounded p-2 mb-2"
@@ -257,14 +331,18 @@
                     {{ getEmplacementLabel(ex) }} — {{ getCategorieNom(ex) }}
                   </div>
                 </div>
+
                 <div class="d-flex align-items-center gap-2">
                   <span class="badge" [ngClass]="ex.disponible ? 'bg-success' : 'bg-danger'">
                     {{ ex.disponible ? 'Disponible' : 'Emprunté' }}
                   </span>
+
                   <button
+                    type="button"
                     class="btn btn-sm btn-outline-danger"
                     [disabled]="!ex.disponible"
                     [title]="!ex.disponible ? 'Impossible : exemplaire emprunté' : 'Supprimer'"
+                    aria-label="Supprimer l'exemplaire"
                     (click)="openDeleteExemplaire(ex)"
                   >
                     <i class="bi bi-trash"></i>
@@ -279,58 +357,113 @@
   </div>
 
   @if (showModal) {
-    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)" (click)="showModal = false">
-      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+      <div
+        class="modal-dialog modal-dialog-centered"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ouvrageModalTitle"
+      >
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">{{ isEditing ? 'Modifier' : 'Ajouter' }} un ouvrage</h5>
-            <button class="btn-close" (click)="showModal = false"></button>
+            <h5 class="modal-title" id="ouvrageModalTitle">
+              {{ isEditing ? 'Modifier' : 'Ajouter' }} un ouvrage
+            </h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Fermer la fenêtre"
+              (click)="showModal = false"
+            >
+              <span class="visually-hidden">Fermer la fenêtre</span>
+            </button>
           </div>
+
           <div class="modal-body">
             <div class="row g-2">
               <div class="col-12">
-                <label class="form-label">Titre</label>
-                <input class="form-control" [(ngModel)]="form.titre" />
+                <label for="formTitre" class="form-label">Titre</label>
+                <input
+                  id="formTitre"
+                  class="form-control"
+                  [(ngModel)]="form.titre"
+                />
               </div>
+
               @if (!isEditing) {
                 <div class="col-6">
-                  <label class="form-label">Type</label>
-                  <select class="form-select" [(ngModel)]="form.type">
+                  <label for="formType" class="form-label">Type</label>
+                  <select
+                    id="formType"
+                    class="form-select"
+                    [(ngModel)]="form.type"
+                  >
                     <option value="LIVRE">Livre</option>
                     <option value="REVUE">Revue</option>
                   </select>
                 </div>
               }
+
               @if (isEditing) {
                 <div class="col-6">
-                  <label class="form-label">Type</label>
+                  <label for="formTypeDisplay" class="form-label">Type</label>
                   <input
+                    id="formTypeDisplay"
                     class="form-control"
                     [value]="form.type === 'LIVRE' ? 'Livre' : 'Revue'"
                     disabled
                   />
                 </div>
               }
+
               <div class="col-6">
-                <label class="form-label">Caution (€)</label>
-                <input class="form-control" type="number" step="0.01" [(ngModel)]="form.caution" />
+                <label for="formCaution" class="form-label">Caution (€)</label>
+                <input
+                  id="formCaution"
+                  class="form-control"
+                  type="number"
+                  step="0.01"
+                  [(ngModel)]="form.caution"
+                />
               </div>
+
               <div class="col-6">
-                <label class="form-label">Année de publication</label>
-                <input class="form-control" type="date" [(ngModel)]="form.anneePublication" />
+                <label for="formAnneePublication" class="form-label">
+                  Année de publication
+                </label>
+                <input
+                  id="formAnneePublication"
+                  class="form-control"
+                  type="date"
+                  [(ngModel)]="form.anneePublication"
+                />
               </div>
+
               @if (form.type === 'LIVRE') {
                 <div class="col-6">
-                  <label class="form-label">ISBN</label>
-                  <input class="form-control" [(ngModel)]="form.isbn" />
+                  <label for="formIsbn" class="form-label">ISBN</label>
+                  <input
+                    id="formIsbn"
+                    class="form-control"
+                    [(ngModel)]="form.isbn"
+                  />
                 </div>
               }
+
               <div class="col-12 mt-2">
-                <label class="form-label fw-semibold">Auteur(s)</label>
-                <div class="border rounded p-2 mb-2" style="max-height: 140px; overflow-y: auto">
+                <fieldset
+                  class="border rounded p-2 mb-2"
+                  style="max-height: 140px; overflow-y: auto"
+                >
+                  <legend class="form-label fw-semibold w-auto px-1 mb-2">
+                    Auteur(s)
+                  </legend>
+
                   @if (auteurs.length === 0) {
                     <div class="text-muted small">Aucun auteur disponible.</div>
                   }
+
                   @for (a of auteurs; track a) {
                     <div class="form-check">
                       <input
@@ -345,7 +478,8 @@
                       </label>
                     </div>
                   }
-                </div>
+                </fieldset>
+
                 @if (!showNewAuteur) {
                   <button
                     type="button"
@@ -355,6 +489,7 @@
                     <i class="bi bi-plus-lg me-1"></i>Nouvel auteur
                   </button>
                 }
+
                 @if (showNewAuteur) {
                   <div class="mt-2">
                     <div class="row g-2 mb-2">
@@ -366,6 +501,7 @@
                           [(ngModel)]="newAuteurPrenom"
                         />
                       </div>
+
                       <div class="col-6">
                         <input
                           type="text"
@@ -375,30 +511,57 @@
                         />
                       </div>
                     </div>
+
                     <div class="d-flex gap-2">
-                      <button class="btn btn-sm btn-success" (click)="createAndSelectAuteur()">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-success"
+                        (click)="createAndSelectAuteur()"
+                      >
                         Créer et sélectionner
                       </button>
-                      <button class="btn btn-sm btn-secondary" (click)="showNewAuteur = false">
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-secondary"
+                        (click)="showNewAuteur = false"
+                      >
                         Annuler
                       </button>
                     </div>
                   </div>
                 }
               </div>
+
               @if (form.type === 'REVUE') {
                 <div class="col-6">
-                  <label class="form-label">Numéro de volume</label>
-                  <input class="form-control" type="number" [(ngModel)]="form.numeroVolume" />
+                  <label for="formNumeroVolume" class="form-label">
+                    Numéro de volume
+                  </label>
+                  <input
+                    id="formNumeroVolume"
+                    class="form-control"
+                    type="number"
+                    [(ngModel)]="form.numeroVolume"
+                  />
                 </div>
               }
+
               @if (form.type === 'REVUE') {
                 <div class="col-6">
-                  <label class="form-label">Date de parution</label>
-                  <input class="form-control" type="date" [(ngModel)]="form.dateDeParution" />
+                  <label for="formDateDeParution" class="form-label">
+                    Date de parution
+                  </label>
+                  <input
+                    id="formDateDeParution"
+                    class="form-control"
+                    type="date"
+                    [(ngModel)]="form.dateDeParution"
+                  />
                 </div>
               }
             </div>
+
             @if (!isEditing) {
               <div class="alert alert-info mt-3 mb-0 small">
                 <i class="bi bi-info-circle me-2"></i>
@@ -407,9 +570,19 @@
               </div>
             }
           </div>
+
           <div class="modal-footer">
-            <button class="btn btn-secondary" (click)="showModal = false">Annuler</button>
-            <button class="btn btn-primary" (click)="save()">Enregistrer</button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="showModal = false"
+            >
+              Annuler
+            </button>
+
+            <button type="button" class="btn btn-primary" (click)="save()">
+              Enregistrer
+            </button>
           </div>
         </div>
       </div>
@@ -417,38 +590,62 @@
   }
 
   @if (showDeleteModal && ouvrageToDelete) {
-    <div
-      class="modal d-block"
-      style="background: rgba(0, 0, 0, 0.5)"
-      (click)="showDeleteModal = false"
-    >
-      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+      <div
+        class="modal-dialog modal-dialog-centered"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteOuvrageModalTitle"
+      >
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">
+            <h5 class="modal-title" id="deleteOuvrageModalTitle">
               <i class="bi bi-exclamation-triangle text-danger me-2"></i>
               Confirmer la suppression
             </h5>
-            <button class="btn-close" (click)="showDeleteModal = false"></button>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Fermer la confirmation"
+              (click)="showDeleteModal = false"
+            >
+              <span class="visually-hidden">Fermer la confirmation</span>
+            </button>
           </div>
+
           <div class="modal-body">
             <p class="mb-1">Voulez-vous vraiment supprimer :</p>
             <p class="fw-bold fs-5 mb-1">{{ ouvrageToDelete.titre }}</p>
+
             <p class="text-muted small mb-0">
               <span class="badge rounded-pill" [ngClass]="getTypeBadge(ouvrageToDelete)">
                 {{ getTypeLabel(ouvrageToDelete) }}
               </span>
               &nbsp;{{ ouvrageToDelete.anneePublication | date: 'yyyy' }}
             </p>
+
             <div class="alert alert-warning mt-3 mb-0 small">
               <i class="bi bi-exclamation-triangle me-1"></i>
               Si cet ouvrage possède des exemplaires associés à des emprunts, la suppression sera
               bloquée.
             </div>
           </div>
+
           <div class="modal-footer">
-            <button class="btn btn-secondary" (click)="showDeleteModal = false">Annuler</button>
-            <button class="btn btn-danger" (click)="confirmerDelete()">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="showDeleteModal = false"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              (click)="confirmerDelete()"
+            >
               <i class="bi bi-trash me-1"></i>Supprimer définitivement
             </button>
           </div>
@@ -458,20 +655,30 @@
   }
 
   @if (showDeleteExemplaireModal && exemplaireToDelete) {
-    <div
-      class="modal d-block"
-      style="background: rgba(0, 0, 0, 0.5)"
-      (click)="showDeleteExemplaireModal = false"
-    >
-      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+      <div
+        class="modal-dialog modal-dialog-centered"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteExemplaireModalTitle"
+      >
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">
+            <h5 class="modal-title" id="deleteExemplaireModalTitle">
               <i class="bi bi-exclamation-triangle text-danger me-2"></i>
               Supprimer l'exemplaire
             </h5>
-            <button class="btn-close" (click)="showDeleteExemplaireModal = false"></button>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Fermer la confirmation"
+              (click)="showDeleteExemplaireModal = false"
+            >
+              <span class="visually-hidden">Fermer la confirmation</span>
+            </button>
           </div>
+
           <div class="modal-body">
             <p class="mb-1">Voulez-vous vraiment supprimer l'exemplaire :</p>
             <p class="fw-bold fs-5 mb-1">#{{ exemplaireToDelete.codeBarre }}</p>
@@ -480,11 +687,21 @@
               {{ getCategorieNom(exemplaireToDelete) }}
             </p>
           </div>
+
           <div class="modal-footer">
-            <button class="btn btn-secondary" (click)="showDeleteExemplaireModal = false">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="showDeleteExemplaireModal = false"
+            >
               Annuler
             </button>
-            <button class="btn btn-danger" (click)="confirmerDeleteExemplaire()">
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              (click)="confirmerDeleteExemplaire()"
+            >
               <i class="bi bi-trash me-1"></i>Supprimer
             </button>
           </div>

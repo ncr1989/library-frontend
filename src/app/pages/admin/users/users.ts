@@ -1,39 +1,81 @@
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth';
 import { Navbar } from '../../../shared/navbar/navbar';
-import { ChangeDetectorRef } from '@angular/core';
 
-@Component({
-  selector: 'app-users',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, Navbar],
-  templateUrl: './users.html',
-  styleUrl: './users.css'
-})
-export class Users implements OnInit {
+type UserRole =
+  | 'ETUDIANT'
+  | 'ENSEIGNANT'
+  | 'BIBLIOTHECAIRE'
+  | 'USER';
 
-  private apiUrl = 'http://localhost:8080/api';
+interface Adresse {
+  id?: number;
+  numero?: number | string | null;
+  rue?: string | null;
+  ville?: string | null;
+  codePostal?: number | string | null;
+}
 
-  utilisateurs: any[] = [];
-  filtered: any[] = [];
-  adresses: any[] = [];
-  loading = false;
-  errorMessage = '';
-  successMessage = '';
-  showDeleteModal = false;
-userToDelete: any = null;
+interface AdresseForm {
+  numero: number | string;
+  rue: string;
+  ville: string;
+  codePostal: number | string;
+}
 
-  searchTerm = '';
-  selectedRole = '';
+interface Utilisateur {
+  id: number | string;
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone?: string | null;
+  caution?: number | null;
+  adresse?: Adresse | null;
+  numeroMatricule?: number | string | null;
+  nomDepartement?: string | null;
+  numeroEtudiant?: number | string | null;
+}
 
-  showModal = false;
-  isEditing = false;
+interface UserForm {
+  id: number | string | null;
+  nom: string;
+  prenom: string;
+  email: string;
+  password: string;
+  telephone: string;
+  caution: number;
+  role: UserRole;
+  adresse: AdresseForm;
+}
 
-  form: any = {
+interface UpdateUtilisateurPayload {
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string;
+  caution: number;
+  password?: string;
+  adresse?: AdresseForm;
+}
+
+interface CreateUtilisateurPayload {
+  nom: string;
+  prenom: string;
+  email: string;
+  password: string;
+  telephone: string;
+  caution: number;
+  role: UserRole;
+  adresse: AdresseForm | null;
+}
+
+function createEmptyUserForm(): UserForm {
+  return {
     id: null,
     nom: '',
     prenom: '',
@@ -46,214 +88,347 @@ userToDelete: any = null;
       numero: '',
       rue: '',
       ville: '',
-      codePostal: ''
-    }
+      codePostal: '',
+    },
   };
+}
 
-  constructor(private http: HttpClient, private authService: AuthService,private cdr: ChangeDetectorRef) {}
+function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof HttpErrorResponse) {
+    const body: unknown = error.error;
 
-  ngOnInit() {
+    if (typeof body === 'object' && body !== null && 'message' in body) {
+      const message = (body as { message?: unknown }).message;
+
+      if (typeof message === 'string' && message.trim()) {
+        return message;
+      }
+    }
+  }
+
+  return fallback;
+}
+
+@Component({
+  selector: 'app-users',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, Navbar],
+  templateUrl: './users.html',
+  styleUrl: './users.css',
+})
+export class Users implements OnInit {
+  private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  private readonly apiUrl = '/api';
+
+  utilisateurs: Utilisateur[] = [];
+  filtered: Utilisateur[] = [];
+  adresses: Adresse[] = [];
+
+  loading = false;
+  errorMessage = '';
+  successMessage = '';
+
+  showDeleteModal = false;
+  userToDelete: Utilisateur | null = null;
+
+  searchTerm = '';
+  selectedRole = '';
+
+  showModal = false;
+  isEditing = false;
+
+  form: UserForm = createEmptyUserForm();
+
+  ngOnInit(): void {
     this.loadUsers();
     this.loadAdresses();
   }
 
-  loadUsers() {
+  loadUsers(): void {
     this.loading = true;
-    this.http.get<any[]>(`${this.apiUrl}/utilisateurs`).subscribe({
+
+    this.http.get<Utilisateur[]>(`${this.apiUrl}/utilisateurs`).subscribe({
       next: (data) => {
         this.utilisateurs = data;
         this.applyFilter();
         this.loading = false;
-        this.cdr.detectChanges()
+        this.cdr.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Erreur lors du chargement des utilisateurs.';
         this.loading = false;
-      }
+      },
     });
   }
 
-  loadAdresses() {
-    this.http.get<any[]>(`${this.apiUrl}/adresses`).subscribe({
-      next: (data) => this.adresses = data,
-      error: () => {}
+  loadAdresses(): void {
+    this.http.get<Adresse[]>(`${this.apiUrl}/adresses`).subscribe({
+      next: (data) => {
+        this.adresses = data;
+      },
+      error: () => {
+        this.adresses = [];
+        this.errorMessage = 'Erreur lors du chargement des adresses.';
+      },
     });
   }
 
-  applyFilter() {
-    this.filtered = this.utilisateurs.filter(u => {
-      const matchSearch = !this.searchTerm ||
-        u.nom?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        u.prenom?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        u.email?.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchRole = !this.selectedRole || this.getRole(u) === this.selectedRole;
+  applyFilter(): void {
+    const search = this.searchTerm.toLowerCase().trim();
+
+    this.filtered = this.utilisateurs.filter((user) => {
+      const matchSearch =
+        !search ||
+        user.nom?.toLowerCase().includes(search) ||
+        user.prenom?.toLowerCase().includes(search) ||
+        user.email?.toLowerCase().includes(search);
+
+      const matchRole =
+        !this.selectedRole || this.getRole(user) === this.selectedRole;
+
       return matchSearch && matchRole;
     });
   }
 
-  openAdd() {
+  openAdd(): void {
     this.isEditing = false;
-    this.form = {
-      id: null,
-      nom: '',
-      prenom: '',
-      email: '',
-      password: '',
-      telephone: '',
-      caution: 0,
-      role: 'ETUDIANT',
-      adresse: {
-        numero: '',
-        rue: '',
-        ville: '',
-        codePostal: ''
-      }
-    };
+    this.form = createEmptyUserForm();
     this.showModal = true;
   }
 
-  openEdit(u: any) {
+  openEdit(user: Utilisateur): void {
     this.isEditing = true;
+
     this.form = {
-      id: u.id,
-      nom: u.nom,
-      prenom: u.prenom,
-      email: u.email,
+      id: user.id,
+      nom: user.nom,
+      prenom: user.prenom,
+      email: user.email,
       password: '',
-      telephone: u.telephone,
-      caution: u.caution || 0,
-      role: this.getRole(u),
-      adresse: u.adresse ? { ...u.adresse } : {
-        numero: '', rue: '', ville: '', codePostal: ''
-      }
+      telephone: user.telephone ?? '',
+      caution: user.caution ?? 0,
+      role: this.getRole(user),
+      adresse: user.adresse
+        ? {
+            numero: user.adresse.numero ?? '',
+            rue: user.adresse.rue ?? '',
+            ville: user.adresse.ville ?? '',
+            codePostal: user.adresse.codePostal ?? '',
+          }
+        : {
+            numero: '',
+            rue: '',
+            ville: '',
+            codePostal: '',
+          },
     };
+
     this.showModal = true;
   }
 
-  save() {
+  save(): void {
     this.errorMessage = '';
+    this.successMessage = '';
 
-    const hasAdresse = this.form.adresse?.rue && this.form.adresse?.ville;
+    const hasAdresse = Boolean(
+      this.form.adresse.rue.trim() &&
+      this.form.adresse.ville.trim()
+    );
 
     if (this.isEditing) {
-      const endpoint = this.getRoleEndpoint(this.form.role);
-      const payload: any = {
-        nom: this.form.nom,
-        prenom: this.form.prenom,
-        email: this.form.email,
-        telephone: this.form.telephone,
-        caution: this.form.caution,
-      };
-      if (this.form.password) {
-        payload.password = this.form.password;
-      }
-      if (hasAdresse) {
-        
-        payload.adresse = this.form.adresse;
-        console.log(payload.addresse);
-      }
+      this.updateUser(hasAdresse);
+    } else {
+      this.createUser(hasAdresse);
+    }
+  }
 
-      this.http.put(`${this.apiUrl}/${endpoint}/${this.form.id}`, payload).subscribe({
+  private updateUser(hasAdresse: boolean): void {
+    if (this.form.id === null) {
+      this.errorMessage = 'Identifiant utilisateur manquant.';
+      return;
+    }
+
+    const endpoint = this.getRoleEndpoint(this.form.role);
+
+    const payload: UpdateUtilisateurPayload = {
+      nom: this.form.nom,
+      prenom: this.form.prenom,
+      email: this.form.email,
+      telephone: this.form.telephone,
+      caution: this.form.caution,
+    };
+
+    if (this.form.password) {
+      payload.password = this.form.password;
+    }
+
+    if (hasAdresse) {
+      payload.adresse = this.form.adresse;
+    }
+
+    this.http
+      .put<void>(
+        `${this.apiUrl}/${endpoint}/${this.form.id}`,
+        payload
+      )
+      .subscribe({
         next: () => {
           this.successMessage = 'Utilisateur modifié avec succès.';
           this.showModal = false;
           this.loadUsers();
         },
-        error: () => this.errorMessage = 'Erreur lors de la modification.'
+        error: () => {
+          this.errorMessage = 'Erreur lors de la modification.';
+        },
       });
+  }
 
-    } else {
+  private createUser(hasAdresse: boolean): void {
+    const registerPayload: CreateUtilisateurPayload = {
+      nom: this.form.nom,
+      prenom: this.form.prenom,
+      email: this.form.email,
+      password: this.form.password,
+      telephone: this.form.telephone,
+      caution: this.form.caution,
+      role: this.form.role,
+      adresse: hasAdresse ? this.form.adresse : null,
+    };
 
-      const registerPayload = {
-        nom: this.form.nom,
-        prenom: this.form.prenom,
-        email: this.form.email,
-        password: this.form.password,
-        telephone: this.form.telephone,
-        caution: this.form.caution,
-        role: this.form.role,
-        adresse: hasAdresse ? this.form.adresse : null
-      };
-
-      this.http.post(`${this.apiUrl}/auth/register`, registerPayload).subscribe({
+    this.http
+      .post<void>(`${this.apiUrl}/auth/register`, registerPayload)
+      .subscribe({
         next: () => {
           this.successMessage = 'Utilisateur créé avec succès.';
           this.showModal = false;
           this.loadUsers();
         },
-        error: (err) => {
-          if (err.status === 409) {
+        error: (error: HttpErrorResponse) => {
+          if (error.status === 409) {
             this.errorMessage = 'Cet email est déjà utilisé.';
           } else {
             this.errorMessage = 'Erreur lors de la création.';
           }
-        }
+        },
       });
-    }
   }
 
-  openDelete(u: any) {
-  this.userToDelete = u;
-  this.showDeleteModal = true;
-}
+  openDelete(user: Utilisateur): void {
+    this.userToDelete = user;
+    this.showDeleteModal = true;
+  }
 
-confirmerDelete() {
-  if (!this.userToDelete) return;
-  const endpoint = this.getRoleEndpoint(this.getRole(this.userToDelete));
-  this.http.delete(`${this.apiUrl}/${endpoint}/${this.userToDelete.id}`).subscribe({
-    next: () => {
-      this.successMessage = 'Utilisateur supprimé.';
-      this.showDeleteModal = false;
-      this.userToDelete = null;
-      this.loadUsers();
-    },
-    error: (err) => {
-      this.errorMessage = err.error?.message || 'Erreur lors de la suppression.';
-      this.showDeleteModal = false;
-      this.cdr.detectChanges();
+  confirmerDelete(): void {
+    if (!this.userToDelete) {
+      return;
     }
-  });
-}
 
-  getRole(u: any): string {
-    if (u.numeroMatricule !== undefined) return 'BIBLIOTHECAIRE';
-    if (u.nomDepartement !== undefined) return 'ENSEIGNANT';
-    if (u.numeroEtudiant !== undefined) return 'ETUDIANT';
+    const user = this.userToDelete;
+    const endpoint = this.getRoleEndpoint(this.getRole(user));
+
+    this.http
+      .delete<void>(`${this.apiUrl}/${endpoint}/${user.id}`)
+      .subscribe({
+        next: () => {
+          this.successMessage = 'Utilisateur supprimé.';
+          this.showDeleteModal = false;
+          this.userToDelete = null;
+          this.loadUsers();
+        },
+        error: (error: unknown) => {
+          this.errorMessage = getApiErrorMessage(
+            error,
+            'Erreur lors de la suppression.'
+          );
+
+          this.showDeleteModal = false;
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  getRole(user: Utilisateur): UserRole {
+    if (user.numeroMatricule !== undefined && user.numeroMatricule !== null) {
+      return 'BIBLIOTHECAIRE';
+    }
+
+    if (user.nomDepartement !== undefined && user.nomDepartement !== null) {
+      return 'ENSEIGNANT';
+    }
+
+    if (user.numeroEtudiant !== undefined && user.numeroEtudiant !== null) {
+      return 'ETUDIANT';
+    }
+
     return 'USER';
   }
 
-  getRoleEndpoint(role: string): string {
+  getRoleEndpoint(role: UserRole): string {
     switch (role) {
-      case 'BIBLIOTHECAIRE': return 'bibliothecaires';
-      case 'ENSEIGNANT': return 'enseignants';
-      default: return 'etudiants';
+      case 'BIBLIOTHECAIRE':
+        return 'bibliothecaires';
+
+      case 'ENSEIGNANT':
+        return 'enseignants';
+
+      default:
+        return 'etudiants';
     }
   }
 
-  getRoleBadgeClass(u: any): string {
-    switch (this.getRole(u)) {
-      case 'BIBLIOTHECAIRE': return 'bg-danger';
-      case 'ENSEIGNANT': return 'bg-warning text-dark';
-      default: return 'bg-primary';
+  getRoleBadgeClass(user: Utilisateur): string {
+    switch (this.getRole(user)) {
+      case 'BIBLIOTHECAIRE':
+        return 'bg-danger';
+
+      case 'ENSEIGNANT':
+        return 'bg-warning text-dark';
+
+      default:
+        return 'bg-primary';
     }
   }
 
-  getRoleLabel(u: any): string {
-    switch (this.getRole(u)) {
-      case 'BIBLIOTHECAIRE': return 'Bibliothécaire';
-      case 'ENSEIGNANT': return 'Enseignant';
-      default: return 'Étudiant';
+  getRoleLabel(user: Utilisateur): string {
+    switch (this.getRole(user)) {
+      case 'BIBLIOTHECAIRE':
+        return 'Bibliothécaire';
+
+      case 'ENSEIGNANT':
+        return 'Enseignant';
+
+      default:
+        return 'Étudiant';
     }
   }
 
-  getInitials(u: any): string {
-    return `${u.nom?.[0] || ''}${u.prenom?.[0] || ''}`.toUpperCase();
+  getInitials(user: Utilisateur): string {
+    return `${user.nom?.[0] ?? ''}${user.prenom?.[0] ?? ''}`.toUpperCase();
   }
 
-  getAdresseLabel(u: any): string {
-    if (!u.adresse) return '—';
-    return `${u.adresse.numero} ${u.adresse.rue}, ${u.adresse.ville}`;
+  getAdresseLabel(user: Utilisateur): string {
+    if (!user.adresse) {
+      return '—';
+    }
+
+    const numero = user.adresse.numero != null
+      ? `${user.adresse.numero} `
+      : '';
+
+    const rue = user.adresse.rue ?? '';
+    const ville = user.adresse.ville ?? '';
+
+    const street = `${numero}${rue}`.trim();
+
+    const parts = [street, ville].filter((part) => part.length > 0);
+
+    return parts.length > 0 ? parts.join(', ') : '—';
   }
 
-  logout() { this.authService.logout(); }
+  logout(): void {
+    this.authService.logout();
+  }
 }

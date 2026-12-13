@@ -1,11 +1,17 @@
+
 <div class="min-vh-100 bg-light">
   <app-navbar></app-navbar>
 
   <div class="container py-4" style="max-width: 720px">
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h4 class="fw-bold mb-0">Mon profil</h4>
+
       @if (!editing && !loading) {
-        <button class="btn btn-outline-primary btn-sm" (click)="editing = true">
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          (click)="editing = true"
+        >
           <i class="bi bi-pencil me-1"></i>Modifier
         </button>
       }
@@ -29,25 +35,43 @@
         @if (successMessage) {
           <div class="alert alert-success alert-dismissible">
             <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
-            <button class="btn-close" (click)="successMessage = ''"></button>
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Fermer le message"
+              (click)="successMessage = ''"
+            >
+              <span class="visually-hidden">Fermer le message</span>
+            </button>
           </div>
         }
+
         @if (errorMessage) {
           <div class="alert alert-danger alert-dismissible">
             {{ errorMessage }}
-            <button class="btn-close" (click)="errorMessage = ''"></button>
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Fermer le message"
+              (click)="errorMessage = ''"
+            >
+              <span class="visually-hidden">Fermer le message</span>
+            </button>
           </div>
         }
+
         <div class="card border-0 shadow-sm mb-4">
           <div class="card-body">
             <div class="mb-3">
               <h6 class="fw-bold mb-1">
                 <i class="bi bi-wallet2 me-2 text-warning"></i>Solde caution
               </h6>
+
               <p class="text-muted small mb-0">
                 Déduite des amendes de retard — doit être suffisante pour emprunter.
               </p>
             </div>
+
             <div class="mb-3">
               <div
                 class="fs-2 fw-bold"
@@ -55,10 +79,15 @@
               >
                 {{ user.caution | number: '1.2-2' }} €
               </div>
-              <span class="badge mt-1" [ngClass]="cautionSuffisante ? 'bg-success' : 'bg-danger'">
+
+              <span
+                class="badge mt-1"
+                [ngClass]="cautionSuffisante ? 'bg-success' : 'bg-danger'"
+              >
                 {{ cautionSuffisante ? 'Solde disponible' : 'Solde épuisé' }}
               </span>
             </div>
+
             <div class="progress mb-2" style="height: 8px">
               <div
                 class="progress-bar"
@@ -66,6 +95,7 @@
                 [style.width]="cautionPercent + '%'"
               ></div>
             </div>
+
             @if (!cautionSuffisante) {
               <div class="text-danger small">
                 <i class="bi bi-exclamation-triangle me-1"></i>
@@ -74,10 +104,14 @@
             }
           </div>
         </div>
+
         <div class="card border-0 shadow-sm mb-4">
           <div class="card-header bg-white border-0 pt-3">
-            <h6 class="fw-bold mb-0"><i class="bi bi-person me-2"></i>Informations personnelles</h6>
+            <h6 class="fw-bold mb-0">
+              <i class="bi bi-person me-2"></i>Informations personnelles
+            </h6>
           </div>
+
           <div class="card-body">
             @if (!editing) {
               <div>
@@ -86,29 +120,37 @@
                     class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
                     style="width: 56px; height: 56px; font-size: 18px"
                   >
-                    {{ user.nom?.[0] }}{{ user.prenom?.[0] }}
+                    {{ user.nom[0] }}{{ user.prenom[0] }}
                   </div>
+
                   <div>
-                    <div class="fs-5 fw-bold">{{ user.nom }} {{ user.prenom }}</div>
+                    <div class="fs-5 fw-bold">
+                      {{ user.nom }} {{ user.prenom }}
+                    </div>
+
                     <span class="badge rounded-pill" [ngClass]="roleBadgeClass">
                       {{ roleLabel }}
                     </span>
                   </div>
                 </div>
+
                 <div class="row g-3">
                   <div class="col-sm-6">
                     <div class="text-muted small mb-1">Email</div>
                     <div class="fw-semibold">{{ user.email || '—' }}</div>
                   </div>
+
                   <div class="col-sm-6">
                     <div class="text-muted small mb-1">Téléphone</div>
                     <div class="fw-semibold">{{ user.telephone || '—' }}</div>
                   </div>
+
                   @if (user.adresse) {
                     <div class="col-sm-6">
                       <div class="text-muted small mb-1">Adresse</div>
                       <div class="fw-semibold">
-                        {{ user.adresse.numero }} {{ user.adresse.rue }}, {{ user.adresse.ville }}
+                        {{ user.adresse.numero }} {{ user.adresse.rue }},
+                        {{ user.adresse.ville }}
                         {{ user.adresse.codePostal }}
                       </div>
                     </div>
@@ -116,37 +158,73 @@
                 </div>
               </div>
             }
+
             @if (editing) {
               <div>
                 <div class="row g-3">
                   <div class="col-sm-6">
-                    <label class="form-label">Nom</label>
-                    <input class="form-control" [(ngModel)]="form.nom" />
+                    <label for="profilNom" class="form-label">Nom</label>
+                    <input
+                      id="profilNom"
+                      class="form-control"
+                      [(ngModel)]="form.nom"
+                    />
                   </div>
+
                   <div class="col-sm-6">
-                    <label class="form-label">Prénom</label>
-                    <input class="form-control" [(ngModel)]="form.prenom" />
+                    <label for="profilPrenom" class="form-label">Prénom</label>
+                    <input
+                      id="profilPrenom"
+                      class="form-control"
+                      [(ngModel)]="form.prenom"
+                    />
                   </div>
+
                   <div class="col-sm-6">
-                    <label class="form-label">Téléphone</label>
-                    <input class="form-control" [(ngModel)]="form.telephone" />
+                    <label for="profilTelephone" class="form-label">Téléphone</label>
+                    <input
+                      id="profilTelephone"
+                      class="form-control"
+                      [(ngModel)]="form.telephone"
+                    />
                   </div>
+
                   <div class="col-sm-6">
-                    <label class="form-label">Email</label>
-                    <input class="form-control" [value]="user.email" disabled />
-                    <div class="form-text">L'email ne peut pas être modifié.</div>
+                    <label for="profilEmail" class="form-label">Email</label>
+                    <input
+                      id="profilEmail"
+                      class="form-control"
+                      [value]="user.email"
+                      disabled
+                    />
+                    <div class="form-text">
+                      L'email ne peut pas être modifié.
+                    </div>
                   </div>
                 </div>
+
                 <div class="d-flex gap-2 mt-3">
-                  <button class="btn btn-primary" (click)="saveProfile()">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    (click)="saveProfile()"
+                  >
                     <i class="bi bi-check me-1"></i>Enregistrer
                   </button>
-                  <button class="btn btn-secondary" (click)="editing = false">Annuler</button>
+
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    (click)="editing = false"
+                  >
+                    Annuler
+                  </button>
                 </div>
               </div>
             }
           </div>
         </div>
+
         @if (!authService.isAdmin()) {
           <div class="row g-3">
             <div class="col-sm-6">
@@ -158,13 +236,17 @@
                   <div class="rounded-circle bg-primary bg-opacity-10 p-3 flex-shrink-0">
                     <i class="bi bi-search fs-5 text-primary"></i>
                   </div>
+
                   <div>
                     <div class="fw-semibold">Rechercher un ouvrage</div>
-                    <div class="text-muted small">Emprunter un livre ou une revue</div>
+                    <div class="text-muted small">
+                      Emprunter un livre ou une revue
+                    </div>
                   </div>
                 </div>
               </a>
             </div>
+
             <div class="col-sm-6">
               <a
                 routerLink="/user/mes-emprunts"
@@ -174,9 +256,12 @@
                   <div class="rounded-circle bg-success bg-opacity-10 p-3 flex-shrink-0">
                     <i class="bi bi-arrow-left-right fs-5 text-success"></i>
                   </div>
+
                   <div>
                     <div class="fw-semibold">Mes emprunts</div>
-                    <div class="text-muted small">Voir l'historique de mes emprunts</div>
+                    <div class="text-muted small">
+                      Voir l'historique de mes emprunts
+                    </div>
                   </div>
                 </div>
               </a>

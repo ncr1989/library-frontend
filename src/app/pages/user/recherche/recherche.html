@@ -7,6 +7,7 @@
         <h4 class="fw-bold mb-0">Rechercher un ouvrage</h4>
         <p class="text-muted mb-0">Trouvez et empruntez un livre ou une revue</p>
       </div>
+
       <div class="card border-0 shadow-sm px-3 py-2 d-flex flex-row align-items-center gap-2">
         <i class="bi bi-wallet2 text-warning fs-5"></i>
         <div>
@@ -29,13 +30,16 @@
       <div class="card-body">
         <div class="d-flex gap-2 mb-3">
           <button
+            type="button"
             class="btn btn-sm"
             [ngClass]="searchMode === 'simple' ? 'btn-primary' : 'btn-outline-secondary'"
             (click)="searchMode = 'simple'; search()"
           >
             Recherche simple
           </button>
+
           <button
+            type="button"
             class="btn btn-sm"
             [ngClass]="searchMode === 'avancee' ? 'btn-primary' : 'btn-outline-secondary'"
             (click)="searchMode = 'avancee'; search()"
@@ -46,14 +50,19 @@
 
         @if (searchMode === 'simple') {
           <div class="d-flex gap-2">
+            <label class="visually-hidden" for="search-titre">Rechercher par titre</label>
             <input
+              id="search-titre"
               type="text"
               class="form-control"
               placeholder="Rechercher par titre..."
               [(ngModel)]="searchTitre"
               (ngModelChange)="search()"
             />
-            <button class="btn btn-outline-secondary" (click)="resetSearch()">Réinitialiser</button>
+
+            <button type="button" class="btn btn-outline-secondary" (click)="resetSearch()">
+              Réinitialiser
+            </button>
           </div>
         }
 
@@ -61,8 +70,9 @@
           <div>
             <div class="row g-2 mb-2">
               <div class="col-md-4">
-                <label class="form-label small text-muted">Auteur</label>
+                <label for="search-auteur" class="form-label small text-muted">Auteur</label>
                 <input
+                  id="search-auteur"
                   type="text"
                   class="form-control"
                   placeholder="Nom de l'auteur..."
@@ -70,9 +80,13 @@
                   (ngModelChange)="search()"
                 />
               </div>
+
               <div class="col-md-4">
-                <label class="form-label small text-muted">Année de publication</label>
+                <label for="search-annee" class="form-label small text-muted">
+                  Année de publication
+                </label>
                 <input
+                  id="search-annee"
                   type="text"
                   class="form-control"
                   placeholder="ex: 1942"
@@ -80,9 +94,15 @@
                   (ngModelChange)="search()"
                 />
               </div>
+
               <div class="col-md-4">
-                <label class="form-label small text-muted">Thème</label>
-                <select class="form-select" [(ngModel)]="searchTheme" (ngModelChange)="search()">
+                <label for="search-theme" class="form-label small text-muted">Thème</label>
+                <select
+                  id="search-theme"
+                  class="form-select"
+                  [(ngModel)]="searchTheme"
+                  (ngModelChange)="search()"
+                >
                   <option value="">Tous les thèmes</option>
                   @for (t of availableThemes; track t) {
                     <option [value]="t">{{ t }}</option>
@@ -90,7 +110,12 @@
                 </select>
               </div>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" (click)="resetSearch()">
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="resetSearch()"
+            >
               Réinitialiser
             </button>
           </div>
@@ -102,6 +127,7 @@
       <div class="card-header bg-white border-0 pt-3 pb-2">
         <h6 class="fw-bold mb-0">{{ filteredOuvrages.length }} ouvrage(s) trouvé(s)</h6>
       </div>
+
       <div class="card-body p-0">
         @if (loading) {
           <div class="text-center py-4">
@@ -131,18 +157,22 @@
                   <th></th>
                 </tr>
               </thead>
+
               <tbody>
                 @for (o of filteredOuvrages; track o) {
                   <tr>
                     <td class="fw-semibold">{{ o.titre }}</td>
+
                     <td>
-                      <span class="badge rounded-pill" [ngClass]="getTypeBadge(o)">{{
-                        getType(o)
-                      }}</span>
+                      <span class="badge rounded-pill" [ngClass]="getTypeBadge(o)">
+                        {{ getType(o) }}
+                      </span>
                     </td>
+
                     <td class="text-muted small">{{ getAuteurs(o) }}</td>
                     <td class="text-muted small">{{ getThemes(o) }}</td>
                     <td class="text-muted">{{ o.anneePublication | date: 'yyyy' }}</td>
+
                     <td>
                       <span
                         class="fw-semibold"
@@ -150,22 +180,27 @@
                       >
                         {{ o.caution | number: '1.2-2' }} €
                       </span>
+
                       @if (!canAfford(o)) {
                         <span class="ms-1 text-danger small">
                           <i class="bi bi-exclamation-circle"></i>
                         </span>
                       }
                     </td>
+
                     <td>
                       @if (hasDisponibleExemplaire(o)) {
                         <span class="badge bg-success">Disponible</span>
                       }
+
                       @if (!hasDisponibleExemplaire(o)) {
                         <span class="badge bg-secondary">Indisponible</span>
                       }
                     </td>
+
                     <td>
                       <button
+                        type="button"
                         class="btn btn-sm btn-primary"
                         [disabled]="!hasDisponibleExemplaire(o) || !canAfford(o)"
                         [title]="!canAfford(o) ? 'Solde insuffisant' : ''"
@@ -185,13 +220,28 @@
   </div>
 
   @if (showEmpruntModal) {
-    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)" (click)="closeModal()">
-      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div
+      class="modal d-block"
+      style="background: rgba(0, 0, 0, 0.5)"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-emprunt-title"
+    >
+      <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Confirmer l'emprunt</h5>
-            <button class="btn-close" (click)="closeModal()"></button>
+            <h5 id="modal-emprunt-title" class="modal-title">Confirmer l'emprunt</h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Fermer"
+              (click)="closeModal()"
+            >
+              <span class="visually-hidden">Fermer</span>
+            </button>
           </div>
+
           <div class="modal-body">
             @if (empruntSuccess) {
               <div class="text-center py-3">
@@ -200,11 +250,13 @@
                 <p class="text-muted small">La fenêtre va se fermer automatiquement...</p>
               </div>
             }
+
             @if (errorMessage && !empruntSuccess) {
               <div class="alert alert-danger">
                 <i class="bi bi-exclamation-triangle me-2"></i>{{ errorMessage }}
               </div>
             }
+
             @if (cautionError && !empruntSuccess) {
               <div class="alert alert-danger">
                 <i class="bi bi-wallet2 me-2"></i>{{ cautionError }}
@@ -213,35 +265,55 @@
                 </div>
               </div>
             }
+
             @if (!empruntSuccess && !cautionError) {
               <div>
                 <p class="mb-3">
                   Ouvrage : <strong>{{ selectedOuvrage?.titre }}</strong>
                 </p>
+
                 <div class="mb-3">
-                  <label class="form-label fw-semibold">Date de début</label>
-                  <input type="date" class="form-control" [(ngModel)]="empruntForm.dateDebut" />
+                  <label for="date-debut" class="form-label fw-semibold">Date de début</label>
+                  <input
+                    id="date-debut"
+                    type="date"
+                    class="form-control"
+                    [(ngModel)]="empruntForm.dateDebut"
+                  />
                 </div>
+
                 <div class="mb-3">
-                  <label class="form-label fw-semibold">Date de retour prévue</label>
-                  <input type="date" class="form-control" [(ngModel)]="empruntForm.dateFinPrevue" />
+                  <label for="date-retour" class="form-label fw-semibold">
+                    Date de retour prévue
+                  </label>
+                  <input
+                    id="date-retour"
+                    type="date"
+                    class="form-control"
+                    [(ngModel)]="empruntForm.dateFinPrevue"
+                  />
                 </div>
+
                 <div class="rounded p-3" style="background: #f8f9fa">
                   <div class="d-flex justify-content-between mb-1">
                     <span class="text-muted small">Votre solde caution</span>
-                    <span class="fw-semibold text-success"
-                      >{{ userCaution | number: '1.2-2' }} €</span
-                    >
+                    <span class="fw-semibold text-success">
+                      {{ userCaution | number: '1.2-2' }} €
+                    </span>
                   </div>
+
                   <div class="d-flex justify-content-between mb-1">
                     <span class="text-muted small">Caution requise</span>
-                    <span class="fw-semibold text-warning"
-                      >{{ selectedOuvrage?.caution | number: '1.2-2' }} €</span
-                    >
+                    <span class="fw-semibold text-warning">
+                      {{ selectedOuvrage?.caution | number: '1.2-2' }} €
+                    </span>
                   </div>
+
                   <hr class="my-2" />
+
                   <div class="d-flex justify-content-between">
                     <span class="text-muted small">Solde après validation</span>
+
                     <span
                       class="fw-bold"
                       [ngClass]="
@@ -257,10 +329,15 @@
               </div>
             }
           </div>
+
           @if (!empruntSuccess && !cautionError) {
             <div class="modal-footer">
-              <button class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+              <button type="button" class="btn btn-secondary" (click)="closeModal()">
+                Annuler
+              </button>
+
               <button
+                type="button"
                 class="btn btn-primary"
                 (click)="confirmerEmprunt()"
                 [disabled]="empruntLoading"
@@ -268,13 +345,17 @@
                 @if (empruntLoading) {
                   <span class="spinner-border spinner-border-sm me-2"></span>
                 }
+
                 {{ empruntLoading ? 'En cours...' : "Confirmer l'emprunt" }}
               </button>
             </div>
           }
+
           @if (cautionError && !empruntSuccess) {
             <div class="modal-footer">
-              <button class="btn btn-secondary" (click)="closeModal()">Fermer</button>
+              <button type="button" class="btn btn-secondary" (click)="closeModal()">
+                Fermer
+              </button>
             </div>
           }
         </div>

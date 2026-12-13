@@ -1,31 +1,42 @@
-import { Injectable } from '@angular/core';
+
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
+
+interface LoginResponse {
+  token: string;
+  role: string;
+  nom: string;
+  prenom: string;
+  id: string | number;
+  caution: string | number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly apiUrl = '/api/auth';
 
-  private apiUrl = '/api/auth';
+  login(email: string, password: string): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/login`, { email, password })
+      .pipe(
+        tap((response) => {
+          localStorage.setItem('token', response.token);
+          localStorage.setItem('role', response.role);
+          localStorage.setItem('nom', response.nom);
+          localStorage.setItem('prenom', response.prenom);
+          localStorage.setItem('userId', String(response.id));
+          localStorage.setItem('caution', String(response.caution));
+        })
+      );
+  }
 
-  constructor(private http: HttpClient, private router: Router) {}
-
-  login(email: string, password: string) {
-    return this.http.post<any>(`${this.apiUrl}/login`, { email, password })
-      .pipe(tap(response => {
-        localStorage.setItem('token', response.token);
-        localStorage.setItem('role', response.role);
-        localStorage.setItem('nom', response.nom);
-        localStorage.setItem('prenom', response.prenom);
-        localStorage.setItem('userId', response.id);
-        localStorage.setItem('caution',response.caution)
-      }));
-  } 
-
-  logout() {
+  logout(): void {
     localStorage.clear();
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 
   isLoggedIn(): boolean {
@@ -47,7 +58,8 @@ export class AuthService {
   getUserId(): string {
     return localStorage.getItem('userId') || '';
   }
+
   getCaution(): number {
-  return parseFloat(localStorage.getItem('caution') || '0');
-}
+    return parseFloat(localStorage.getItem('caution') || '0');
+  }
 }

@@ -144,15 +144,32 @@
   </div>
 
   @if (showRetourModal && selectedEmprunt) {
-    <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)" (click)="closeRetourModal()">
-      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">
-              <i class="bi bi-arrow-return-left me-2"></i>Enregistrer le retour
-            </h5>
-            <button class="btn-close" (click)="closeRetourModal()"></button>
-          </div>
+  <div
+    class="modal d-block"
+    style="background: rgba(0, 0, 0, 0.5)"
+  >
+    <div
+      class="modal-dialog modal-dialog-centered"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="retourModalTitle"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="retourModalTitle">
+            <i class="bi bi-arrow-return-left me-2"></i>
+            Enregistrer le retour
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Fermer"
+            (click)="closeRetourModal()"
+          >
+            <span class="visually-hidden">Fermer</span>
+          </button>
+        </div>
           <div class="modal-body">
             <div class="card bg-light border-0 p-3 mb-3">
               <div class="row g-2 small">

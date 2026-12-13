@@ -23,8 +23,10 @@ describe('Recherche', () => {
   let composant: Recherche;
   let fixture: ComponentFixture<Recherche>;
   let httpMock: HttpTestingController;
-
+  
   beforeEach(async () => {
+    TestBed.resetTestingModule();
+    
     await TestBed.configureTestingModule({
       imports: [Recherche],
       providers: [
@@ -39,8 +41,8 @@ describe('Recherche', () => {
     composant = fixture.componentInstance;
     httpMock = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8080/api/utilisateurs/3').flush({ id: 3, caution: 10 });
-    httpMock.expectOne('http://localhost:8080/api/ouvrages').flush(mockOuvrages);
+    httpMock.expectOne('/api/utilisateurs/3').flush({ id: 3, caution: 10 });
+    httpMock.expectOne('/api/ouvrages').flush(mockOuvrages);
     fixture.detectChanges();
   });
 
