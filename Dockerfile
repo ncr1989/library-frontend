@@ -24,6 +24,7 @@ RUN npm run build
 # ==================================
 FROM nginx:alpine
 
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 # Copy Angular production files
 COPY --from=build /app/dist/library-frontend/browser/ /usr/share/nginx/html/
 
