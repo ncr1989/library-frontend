@@ -4,6 +4,9 @@
 # ==================================
 FROM node:24.10.0-alpine AS build
 
+RUN npm install --global npm@11.21.3 \
+    && test "$(npm --version)" = "11.21.3"
+
 WORKDIR /app
 
 # Copy dependency manifests first
