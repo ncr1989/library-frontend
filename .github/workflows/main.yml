@@ -46,7 +46,7 @@ jobs:
           node-version: "24.x"
 
       - name: Install dependencies
-        run: npm 
+        run: npm ci
 
       - name: Run ESLint
         run: npm run lint
