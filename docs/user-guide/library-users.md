@@ -89,7 +89,7 @@ The page provides an overview of:
 The loan table displays:
 
 | Information | Description |
-|---|---|
+| --- | --- |
 | Resource | Borrowed book or magazine. |
 | Start date | Date the loan started. |
 | Expected return date | Date the resource should be returned. |

@@ -59,7 +59,7 @@ The application uses MySQL to store information about users, resources, physical
 ## Technologies
 
 | Component | Technologies |
-|---|---|
+| --- | --- |
 | Frontend | Angular, TypeScript |
 | UI and styling | Bootstrap, Bootstrap Icons |
 | Backend | Java 17, Spring Boot |

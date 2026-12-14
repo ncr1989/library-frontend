@@ -66,7 +66,7 @@ Build the required Docker images and start the services:
 Docker Compose starts three services:
 
 | Service | Description |
-|---|---|
+| --- | --- |
 | MySQL | Stores application data. |
 | Backend | Runs the Spring Boot REST API. |
 | Frontend | Serves the Angular application through Nginx. |
