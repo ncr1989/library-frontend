@@ -27,7 +27,7 @@
   "devDependencies": {
     "@angular/build": "21.2.33",
     "@angular/cli": "21.2.33",
-    "@angular/compiler-cli": "21.2.27",
+    "@angular/compiler-cli": "21.2.28",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
